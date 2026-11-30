@@ -1,0 +1,160 @@
+{% extends "layout.html" %}
+{% block title %}Offer {{ offer.offer_id }} — OfferTrust{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Offer Details</h1>
+  <p class="page-subtitle"><code>{{ offer.offer_id }}</code></p>
+</div>
+
+{% if request.query_params.get('updated') %}
+<div class="alert alert-success" role="alert" data-auto-dismiss>✅ Updated successfully.</div>
+{% endif %}
+
+<!-- Offer meta -->
+<div class="card" style="margin-bottom:24px">
+  <div class="card-header">
+    <h2 class="card-title">{{ offer.company_name }} — {{ offer.role_title }}</h2>
+    <div>
+      {% if offer.verification_status == 'Verified' %}<span class="badge badge-success">✅ Verified</span>
+      {% elif offer.verification_status == 'Rejected' %}<span class="badge badge-danger">❌ Rejected</span>
+      {% elif offer.verification_status == 'Expired' %}<span class="badge badge-gray">⌛ Expired</span>
+      {% else %}<span class="badge badge-warning">⏳ Pending Verification</span>{% endif %}
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="offer-meta">
+      <div class="meta-item">
+        <div class="meta-label">Total CTC</div>
+        <div class="meta-value">₹{{ "{:,.0f}".format(offer.ctc_total) }}</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Fixed CTC</div>
+        <div class="meta-value">₹{{ "{:,.0f}".format(offer.ctc_fixed) }}</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Variable CTC</div>
+        <div class="meta-value">₹{{ "{:,.0f}".format(offer.ctc_variable) }}</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Status</div>
+        <div class="meta-value">{{ offer.status }}</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Joining Date</div>
+        <div class="meta-value">{{ offer.join_date or '—' }}</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Submitted</div>
+        <div class="meta-value">{{ offer.created_at[:10] }}</div>
+      </div>
+    </div>
+
+    <!-- Risk badge -->
+    {% if offer.risk_score is not none %}
+    <div style="margin-top:16px">
+      <strong>AI Risk Assessment:</strong>&nbsp;
+      {% if offer.risk_score <= 30 %}<span class="risk-badge risk-low">🟢 Low Risk — Score {{ offer.risk_score }}/100</span>
+      {% elif offer.risk_score <= 65 %}<span class="risk-badge risk-medium">🟡 Medium Risk — Score {{ offer.risk_score }}/100</span>
+      {% else %}<span class="risk-badge risk-high">🔴 High Risk — Score {{ offer.risk_score }}/100</span>{% endif %}
+    </div>
+    {% endif %}
+
+    {% if risk_flags %}
+    <div style="margin-top:16px">
+      <strong>⚠️ Risk Flags:</strong>
+      <ul class="red-flags" aria-label="Risk flags">
+        {% for flag in risk_flags %}<li>{{ flag }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if offer.file_path %}
+    <div style="margin-top:16px">
+      <a href="/candidate/offers/{{ offer.id }}/file" class="btn btn-outline btn-sm" target="_blank"
+         rel="noopener" aria-label="View uploaded offer letter document">📎 View Document</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs" role="tablist" aria-label="Offer sections">
+  <button class="tab-btn active" data-tab="status" role="tab" aria-selected="true">📊 Update Status</button>
+  <button class="tab-btn" data-tab="consent" role="tab" aria-selected="false">🔒 Privacy Consents</button>
+  <button class="tab-btn" data-tab="audit" role="tab" aria-selected="false">📋 Audit Log</button>
+</div>
+
+<!-- Status update -->
+<div id="tab-status" class="tab-panel active" role="tabpanel">
+  <div class="card" style="max-width:480px">
+    <div class="card-header"><h3 class="card-title">Update Application Status</h3></div>
+    <div class="card-body">
+      <form method="post" action="/candidate/offers/{{ offer.id }}/status" aria-label="Update status form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="form-group">
+          <label for="status">Current Status <span class="required" aria-hidden="true">*</span></label>
+          <select id="status" name="status" aria-required="true">
+            {% for s in ['Offered', 'Accepted', 'Declined', 'Withdrawn', 'Joined'] %}
+              <option value="{{ s }}" {% if offer.status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Save Status</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Consent toggles -->
+<div id="tab-consent" class="tab-panel" role="tabpanel">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">🔒 Privacy Consent Settings</h3>
+    </div>
+    <div class="card-body">
+      <p style="font-size:0.9rem;color:var(--gray-500);margin-bottom:20px">
+        Control which fields HR / placement coordinators can see when searching for your offers.
+        Only checked fields will be visible.
+      </p>
+      <form method="post" action="/candidate/offers/{{ offer.id }}/consent" aria-label="Consent settings form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="consent-grid">
+          {% for field in consent_fields %}
+          <div class="consent-item" tabindex="0" aria-label="{{ field.replace('_',' ')|title }} consent toggle">
+            <input type="checkbox" id="consent_{{ field }}" name="{{ field }}"
+                   {% if consents.get(field) %}checked{% endif %}
+                   aria-label="Share {{ field.replace('_',' ') }}">
+            <label for="consent_{{ field }}">{{ field.replace('_',' ')|title }}</label>
+          </div>
+          {% endfor %}
+        </div>
+        <div style="margin-top:20px">
+          <button type="submit" class="btn btn-primary btn-sm">💾 Save Consents</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Audit log -->
+<div id="tab-audit" class="tab-panel" role="tabpanel">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">📋 Audit Log</h3></div>
+    <div class="card-body">
+      {% if audit_log %}
+        {% for entry in audit_log %}
+        <div class="audit-entry">
+          <div>
+            <div class="audit-action">{{ entry.action }}</div>
+            <div class="audit-meta">By {{ entry.actor_email or 'System' }} &bull; {{ entry.created_at }}</div>
+            {% if entry.detail %}<div class="audit-meta">{{ entry.detail }}</div>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-state">No audit entries yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

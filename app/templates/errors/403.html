@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+{% block title %}403 Forbidden — OfferTrust{% endblock %}
+{% block content %}
+<div class="empty-state">
+  <div class="empty-icon" aria-hidden="true">🚫</div>
+  <h1 style="font-size:1.5rem;font-weight:700;margin-bottom:8px">Access Denied</h1>
+  <p>{{ detail or 'You do not have permission to access this page.' }}</p>
+  <a href="/dashboard" class="btn btn-primary" style="margin-top:16px">Go to Dashboard</a>
+</div>
+{% endblock %}

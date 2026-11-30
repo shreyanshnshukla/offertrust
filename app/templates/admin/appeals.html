@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block title %}Appeals — OfferTrust Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">⚖️ Appeals</h1>
+</div>
+
+{% if appeals %}
+{% for appeal in appeals %}
+<div class="card" style="margin-bottom:16px">
+  <div class="card-header">
+    <div>
+      <span class="badge badge-{% if appeal.status == 'pending' %}warning{% elif appeal.status == 'accepted' %}success{% else %}danger{% endif %}">
+        {{ appeal.status|title }}
+      </span>
+      <strong style="margin-left:8px">Appeal #{{ appeal.id }}</strong>
+      — by {{ appeal.appellant_name }} ({{ appeal.appellant_email }})
+    </div>
+    <div class="audit-meta">{{ appeal.created_at[:10] }}</div>
+  </div>
+  <div class="card-body">
+    <p><strong>Report ID:</strong> {{ appeal.report_id }}</p>
+    <p><strong>Appeal Text:</strong> {{ appeal.appeal_text }}</p>
+    {% if appeal.admin_response %}
+      <p><strong>Admin Response:</strong> {{ appeal.admin_response }}</p>
+    {% endif %}
+
+    {% if appeal.status == 'pending' %}
+    <form method="post" action="/admin/appeals/{{ appeal.id }}/resolve" style="margin-top:16px"
+          aria-label="Resolve appeal {{ appeal.id }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-group">
+        <label for="resp_{{ appeal.id }}">Response <span class="required" aria-hidden="true">*</span></label>
+        <textarea id="resp_{{ appeal.id }}" name="response_text" rows="3" required aria-required="true"></textarea>
+      </div>
+      <div class="btn-group">
+        <button type="submit" name="action" value="accepted" class="btn btn-success btn-sm">✅ Accept Appeal</button>
+        <button type="submit" name="action" value="rejected" class="btn btn-danger btn-sm">❌ Reject Appeal</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="card card-body empty-state">
+  <div class="empty-icon" aria-hidden="true">⚖️</div>
+  <p>No appeals submitted.</p>
+</div>
+{% endif %}
+{% endblock %}

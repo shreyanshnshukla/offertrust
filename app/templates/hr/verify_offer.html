@@ -1,0 +1,108 @@
+{% extends "layout.html" %}
+{% block title %}Verify Offer — OfferTrust{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">🔍 Verify Offer</h1>
+  <p class="page-subtitle"><code>{{ offer.offer_id }}</code></p>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+  <!-- Offer details -->
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Offer Information</h2></div>
+    <div class="card-body">
+      <div class="offer-meta">
+        <div class="meta-item">
+          <div class="meta-label">Candidate</div>
+          <div class="meta-value">{{ candidate.full_name or candidate.email }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Company</div>
+          <div class="meta-value">{{ offer.company_name }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Role</div>
+          <div class="meta-value">{{ offer.role_title }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Total CTC</div>
+          <div class="meta-value">₹{{ "{:,.0f}".format(offer.ctc_total) }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Fixed</div>
+          <div class="meta-value">₹{{ "{:,.0f}".format(offer.ctc_fixed) }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Variable</div>
+          <div class="meta-value">₹{{ "{:,.0f}".format(offer.ctc_variable) }}</div>
+        </div>
+      </div>
+
+      {% if offer.file_path %}
+      <div style="margin-top:16px">
+        <a href="/candidate/offers/{{ offer.id }}/file" class="btn btn-outline btn-sm" target="_blank"
+           rel="noopener">📎 View Document</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Risk assessment -->
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">⚠️ Risk Assessment</h2></div>
+    <div class="card-body">
+      {% if offer.risk_score is not none %}
+      <div style="margin-bottom:16px">
+        {% if offer.risk_score <= 30 %}<span class="risk-badge risk-low">🟢 Low Risk — Score {{ offer.risk_score }}/100</span>
+        {% elif offer.risk_score <= 65 %}<span class="risk-badge risk-medium">🟡 Medium Risk — Score {{ offer.risk_score }}/100</span>
+        {% else %}<span class="risk-badge risk-high">🔴 High Risk — Score {{ offer.risk_score }}/100</span>{% endif %}
+      </div>
+      {% endif %}
+
+      {% if risk_flags %}
+      <ul class="red-flags" aria-label="Risk flags detected">
+        {% for flag in risk_flags %}<li>{{ flag }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p style="color:var(--success)">✅ No risk flags detected.</p>
+      {% endif %}
+
+      {% if ai_extracted %}
+      <div style="margin-top:16px;padding:12px;background:var(--gray-50);border-radius:var(--radius)">
+        <strong style="font-size:0.85rem;color:var(--gray-600)">AI EXTRACTED:</strong>
+        <div style="font-size:0.9rem;margin-top:4px">
+          Company: {{ ai_extracted.get('company','—') }}<br>
+          Role: {{ ai_extracted.get('role','—') }}<br>
+          CTC: {{ ai_extracted.get('ctc','—') }}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Actions -->
+<div class="card" style="margin-top:24px;max-width:480px">
+  <div class="card-header"><h2 class="card-title">Decision</h2></div>
+  <div class="card-body">
+    <div class="btn-group">
+      <form method="post" action="/hr/offers/{{ offer.id }}/verify" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="verify">
+        <button type="submit" class="btn btn-success"
+                onclick="return confirmAction('Verify this offer?')">
+          ✅ Verify Offer
+        </button>
+      </form>
+      <form method="post" action="/hr/offers/{{ offer.id }}/verify" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="reject">
+        <button type="submit" class="btn btn-danger"
+                onclick="return confirmAction('Reject this offer?')">
+          ❌ Reject Offer
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

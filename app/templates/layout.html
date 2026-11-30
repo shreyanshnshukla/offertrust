@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="layout">
+  <!-- Navbar -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <a href="/" class="navbar-brand" aria-label="OfferTrust Home">
+      <div class="logo" aria-hidden="true">OT</div>
+      <span class="brand-name">Offer<span>Trust</span></span>
+    </a>
+    <ul class="navbar-nav" role="list">
+      <li><a href="/transparency" {% if request.url.path == '/transparency' %}class="active" aria-current="page"{% endif %}>📊 Transparency</a></li>
+      {% if user %}
+        {% if user.role == 'candidate' %}
+          <li><a href="/candidate/dashboard">My Offers</a></li>
+          <li><a href="/candidate/offers/upload">Upload Offer</a></li>
+        {% elif user.role in ['hr', 'company'] %}
+          <li><a href="/hr/dashboard">Dashboard</a></li>
+          <li><a href="/hr/issue-offer">Issue Offer</a></li>
+          <li><a href="/hr/search">Search Candidates</a></li>
+        {% elif user.role == 'admin' %}
+          <li><a href="/admin/dashboard">Admin</a></li>
+          <li><a href="/admin/users">Users</a></li>
+          <li><a href="/admin/reports">Reports</a></li>
+          <li><a href="/admin/appeals">Appeals</a></li>
+        {% endif %}
+        <li><a href="/report">🚨 Report</a></li>
+      {% endif %}
+    </ul>
+    <div class="navbar-right">
+      {% if user %}
+        <a href="/candidate/notifications" class="notif-badge" aria-label="{{ unread_count }} unread notifications">
+          🔔
+          {% if unread_count > 0 %}
+            <span class="badge" aria-label="{{ unread_count }} unread">{{ unread_count }}</span>
+          {% endif %}
+        </a>
+        <div class="user-menu">
+          <span class="role-chip {{ user.role }}">{{ user.role }}</span>
+          <span>{{ user.full_name }}</span>
+        </div>
+        <a href="/auth/logout" class="btn btn-outline btn-sm">Logout</a>
+      {% else %}
+        <a href="/auth/login" class="btn btn-primary btn-sm">Login</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <div class="page-container">
+    <!-- Sidebar -->
+    {% if user %}
+    <aside class="sidebar" aria-label="Sidebar navigation">
+      {% if user.role == 'candidate' %}
+        <p class="sidebar-section-title">Candidate</p>
+        <ul class="sidebar-nav" role="list">
+          <li><a href="/candidate/dashboard" {% if '/candidate/dashboard' in request.url.path %}class="active" aria-current="page"{% endif %}><span class="icon" aria-hidden="true">🏠</span> Dashboard</a></li>
+          <li><a href="/candidate/offers/upload" {% if 'upload' in request.url.path %}class="active" aria-current="page"{% endif %}><span class="icon" aria-hidden="true">📤</span> Upload Offer</a></li>
+          <li><a href="/candidate/notifications"><span class="icon" aria-hidden="true">🔔</span> Notifications {% if unread_count > 0 %}<span class="badge">{{ unread_count }}</span>{% endif %}</a></li>
+          <li><a href="/transparency"><span class="icon" aria-hidden="true">📊</span> Transparency</a></li>
+          <li><a href="/report"><span class="icon" aria-hidden="true">🚨</span> Report Fraud</a></li>
+          <li><a href="/appeal"><span class="icon" aria-hidden="true">⚖️</span> Appeal</a></li>
+        </ul>
+      {% elif user.role in ['hr', 'company'] %}
+        <p class="sidebar-section-title">{{ user.role|title }} Portal</p>
+        <ul class="sidebar-nav" role="list">
+          <li><a href="/hr/dashboard" {% if '/hr/dashboard' in request.url.path %}class="active" aria-current="page"{% endif %}><span class="icon" aria-hidden="true">🏠</span> Dashboard</a></li>
+          <li><a href="/hr/issue-offer"><span class="icon" aria-hidden="true">📋</span> Issue Offer</a></li>
+          <li><a href="/hr/search"><span class="icon" aria-hidden="true">🔍</span> Search Candidates</a></li>
+          <li><a href="/transparency"><span class="icon" aria-hidden="true">📊</span> Transparency</a></li>
+          <li><a href="/report"><span class="icon" aria-hidden="true">🚨</span> Report Fraud</a></li>
+        </ul>
+      {% elif user.role == 'admin' %}
+        <p class="sidebar-section-title">Administration</p>
+        <ul class="sidebar-nav" role="list">
+          <li><a href="/admin/dashboard" {% if '/admin/dashboard' in request.url.path %}class="active" aria-current="page"{% endif %}><span class="icon" aria-hidden="true">🏠</span> Dashboard</a></li>
+          <li><a href="/admin/users"><span class="icon" aria-hidden="true">👥</span> Users</a></li>
+          <li><a href="/admin/reports"><span class="icon" aria-hidden="true">🚨</span> Fraud Reports</a></li>
+          <li><a href="/admin/appeals"><span class="icon" aria-hidden="true">⚖️</span> Appeals</a></li>
+          <li><a href="/admin/audit-log"><span class="icon" aria-hidden="true">📋</span> Audit Log</a></li>
+          <li><a href="/transparency"><span class="icon" aria-hidden="true">📊</span> Transparency</a></li>
+        </ul>
+      {% endif %}
+    </aside>
+    {% endif %}
+
+    <!-- Main content -->
+    <main id="main-content" class="main-content" {% if not user %}style="max-width:100%;padding:32px"{% endif %}>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <footer class="footer">
+    <p>🛡️ <strong>OfferTrust</strong> — Recruitment Offer Verification Portal &nbsp;|&nbsp;
+    Built with <a href="https://antigravity.google" target="_blank" rel="noopener">Google Antigravity</a></p>
+  </footer>
+</div>
+{% endblock %}

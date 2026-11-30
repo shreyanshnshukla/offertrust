@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block title %}Audit Log — OfferTrust Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">📋 Audit Log</h1>
+  <p class="page-subtitle">Complete append-only action history</p>
+</div>
+
+<div class="card">
+  {% if logs %}
+  <div class="table-wrapper">
+    <table aria-label="Audit log">
+      <thead>
+        <tr>
+          <th scope="col">Timestamp</th>
+          <th scope="col">Action</th>
+          <th scope="col">Actor</th>
+          <th scope="col">Entity</th>
+          <th scope="col">Detail</th>
+          <th scope="col">IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td style="white-space:nowrap;font-size:0.82rem">{{ log.created_at }}</td>
+          <td><code>{{ log.action }}</code></td>
+          <td>{{ log.actor_email or '—' }}</td>
+          <td>{{ log.entity_type or '—' }}{% if log.entity_id %} #{{ log.entity_id }}{% endif %}</td>
+          <td style="max-width:300px;font-size:0.85rem">{{ log.detail or '—' }}</td>
+          <td style="font-size:0.82rem">{{ log.ip_address or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body empty-state"><p>No audit log entries yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

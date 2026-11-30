@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% block title %}Transparency Dashboard — OfferTrust{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">📊 Transparency Dashboard</h1>
+  <p class="page-subtitle">Anonymized compensation data — only groups with 3+ verified offers shown</p>
+</div>
+
+<div class="alert alert-info">
+  ℹ️ Candidate names and personal details are never shown. Data is aggregated and anonymized.
+</div>
+
+{% if data %}
+<div class="table-wrapper">
+  <table class="transparency-table" aria-label="Anonymized compensation data">
+    <thead>
+      <tr>
+        <th scope="col" style="text-align:left">Company</th>
+        <th scope="col" style="text-align:left">Role</th>
+        <th scope="col">Offers</th>
+        <th scope="col">Avg CTC (₹)</th>
+        <th scope="col">Min CTC (₹)</th>
+        <th scope="col">Max CTC (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in data %}
+      <tr>
+        <td>{{ row.company_name }}</td>
+        <td>{{ row.role_title }}</td>
+        <td>{{ row.offer_count }}</td>
+        <td>₹{{ "{:,.0f}".format(row.avg_ctc) }}</td>
+        <td>₹{{ "{:,.0f}".format(row.min_ctc) }}</td>
+        <td>₹{{ "{:,.0f}".format(row.max_ctc) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card card-body empty-state">
+  <div class="empty-icon" aria-hidden="true">📊</div>
+  <p>No data yet. At least 3 verified offers per company/role are needed to display compensation data.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+{% block title %}Issue Offer — OfferTrust{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">📋 Issue Official Offer</h1>
+  <p class="page-subtitle">Create a verified offer for a candidate</p>
+</div>
+
+<div class="card" style="max-width:640px">
+  <div class="card-body">
+    <form method="post" action="/hr/issue-offer" novalidate aria-label="Issue offer form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label for="candidate_id">Candidate <span class="required" aria-hidden="true">*</span></label>
+        <select id="candidate_id" name="candidate_id" required aria-required="true">
+          <option value="">— Select Candidate —</option>
+          {% for c in candidates %}
+          <option value="{{ c.id }}">{{ c.full_name }} ({{ c.email }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="role_title">Role / Position <span class="required" aria-hidden="true">*</span></label>
+        <input type="text" id="role_title" name="role_title" required placeholder="e.g. Software Engineer" aria-required="true">
+      </div>
+
+      <div class="form-row-3">
+        <div class="form-group">
+          <label for="ctc_fixed">Fixed CTC (₹) <span class="required" aria-hidden="true">*</span></label>
+          <input type="number" id="ctc_fixed" name="ctc_fixed" required min="0" aria-required="true">
+        </div>
+        <div class="form-group">
+          <label for="ctc_variable">Variable CTC (₹)</label>
+          <input type="number" id="ctc_variable" name="ctc_variable" min="0">
+        </div>
+        <div class="form-group">
+          <label for="ctc_total">Total CTC (₹) <span class="required" aria-hidden="true">*</span></label>
+          <input type="number" id="ctc_total" name="ctc_total" required min="0" aria-required="true">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="join_date">Joining Date</label>
+        <input type="date" id="join_date" name="join_date">
+      </div>
+
+      <div class="btn-group">
+        <button type="submit" class="btn btn-primary">📤 Issue Offer</button>
+        <a href="/hr/dashboard" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

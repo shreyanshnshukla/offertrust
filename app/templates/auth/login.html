@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Login — OfferTrust{% endblock %}
+{% block body %}
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo" aria-hidden="true">🛡️</div>
+      <h1 class="auth-title">OfferTrust</h1>
+      <p class="auth-subtitle">Recruitment Offer Verification Portal</p>
+    </div>
+    <div class="auth-body">
+      {% if error %}
+        <div class="alert alert-danger" role="alert" aria-live="assertive">
+          <span aria-hidden="true">⚠️</span> {{ error }}
+        </div>
+      {% endif %}
+
+      <form method="post" action="/auth/login" novalidate aria-label="Login form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="next" value="{{ next or '/dashboard' }}">
+
+        <div class="form-group">
+          <label for="email">Email address <span class="required" aria-hidden="true">*</span></label>
+          <input type="email" id="email" name="email" required
+                 autocomplete="email" placeholder="you@example.com"
+                 aria-required="true">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password <span class="required" aria-hidden="true">*</span></label>
+          <input type="password" id="password" name="password" required
+                 autocomplete="current-password"
+                 aria-required="true">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%">
+          🔐 Sign In
+        </button>
+      </form>
+
+      <div class="demo-accounts" aria-label="Demo accounts">
+        <h4>🧪 Demo Accounts (password: Demo@123)</h4>
+        <div class="demo-row">
+          <span>Candidate</span>
+          <span>candidate@demo.com</span>
+        </div>
+        <div class="demo-row">
+          <span>HR</span>
+          <span>hr@demo.com</span>
+        </div>
+        <div class="demo-row">
+          <span>Company</span>
+          <span>company@demo.com</span>
+        </div>
+        <div class="demo-row">
+          <span>Admin</span>
+          <span>admin@demo.com</span>
+        </div>
+      </div>
+    </div>
+    <div class="auth-footer">
+      New candidate? <a href="/auth/register">Create account</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

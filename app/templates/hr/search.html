@@ -1,0 +1,61 @@
+{% extends "layout.html" %}
+{% block title %}Search Candidates — OfferTrust{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">🔍 Search Candidates</h1>
+  <p class="page-subtitle">View consented offer information for candidates</p>
+</div>
+
+<div class="card" style="max-width:640px;margin-bottom:24px">
+  <div class="card-body">
+    <form method="get" action="/hr/search" role="search" aria-label="Candidate search">
+      <div class="form-group">
+        <label for="q">Candidate Email <span class="required" aria-hidden="true">*</span></label>
+        <input type="email" id="q" name="q" value="{{ query }}" placeholder="candidate@example.com" aria-required="true">
+        <p class="input-hint">Only fields the candidate has consented to share will be shown.</p>
+      </div>
+      <button type="submit" class="btn btn-primary">🔍 Search</button>
+    </form>
+  </div>
+</div>
+
+{% if query %}
+  {% if results %}
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Results for "{{ query }}"</h2>
+      <span class="badge badge-info">{{ results|length }} offer(s) found</span>
+    </div>
+    <div class="table-wrapper">
+      <table aria-label="Candidate offer search results">
+        <thead>
+          <tr>
+            <th scope="col">Offer ID</th>
+            <th scope="col">Company</th>
+            <th scope="col">Role</th>
+            <th scope="col">CTC</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in results %}
+          <tr>
+            <td><code>{{ r.offer.offer_id }}</code></td>
+            <td>{{ r.offer.company_name }}</td>
+            <td>{{ r.offer.role_title }}</td>
+            <td>{% if r.offer.ctc_total != '— (not consented)' %}₹{{ "{:,.0f}".format(r.offer.ctc_total) }}{% else %}{{ r.offer.ctc_total }}{% endif %}</td>
+            <td>{{ r.offer.status }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="card card-body empty-state">
+    <div class="empty-icon" aria-hidden="true">🔍</div>
+    <p>No offers found for "{{ query }}".</p>
+  </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

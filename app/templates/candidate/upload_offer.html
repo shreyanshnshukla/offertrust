@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+{% block title %}Upload Offer — OfferTrust{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">📤 Upload Offer Letter</h1>
+  <p class="page-subtitle">Submit your offer for verification</p>
+</div>
+
+{% if error %}
+<div class="alert alert-danger" role="alert">⚠️ {{ error }}</div>
+{% endif %}
+
+<div class="card" style="max-width:720px">
+  <div class="card-body">
+    <form method="post" action="/candidate/offers/upload" enctype="multipart/form-data"
+          novalidate aria-label="Upload offer form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label for="company_name">Company Name <span class="required" aria-hidden="true">*</span></label>
+        <input type="text" id="company_name" name="company_name" required placeholder="e.g. TechCorp India" aria-required="true">
+      </div>
+
+      <div class="form-group">
+        <label for="role_title">Role / Position <span class="required" aria-hidden="true">*</span></label>
+        <input type="text" id="role_title" name="role_title" required placeholder="e.g. Software Engineer" aria-required="true">
+      </div>
+
+      <div class="form-row-3">
+        <div class="form-group">
+          <label for="ctc_fixed">Fixed CTC (₹) <span class="required" aria-hidden="true">*</span></label>
+          <input type="number" id="ctc_fixed" name="ctc_fixed" required min="0" placeholder="800000" aria-required="true">
+        </div>
+        <div class="form-group">
+          <label for="ctc_variable">Variable CTC (₹)</label>
+          <input type="number" id="ctc_variable" name="ctc_variable" min="0" placeholder="200000">
+        </div>
+        <div class="form-group">
+          <label for="ctc_total">Total CTC (₹) <span class="required" aria-hidden="true">*</span></label>
+          <input type="number" id="ctc_total" name="ctc_total" required min="0" placeholder="1000000" aria-required="true">
+          <p class="input-hint">Auto-calculated from Fixed + Variable</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="join_date">Expected Joining Date</label>
+        <input type="date" id="join_date" name="join_date">
+      </div>
+
+      <div class="form-group">
+        <label for="offer_file">Offer Letter Document</label>
+        <div class="file-upload-area" role="button" tabindex="0"
+             aria-label="Upload offer letter — PDF, PNG, or JPG up to 5 MB">
+          <div class="file-upload-icon" aria-hidden="true">📎</div>
+          <div class="file-upload-text">
+            <strong>Click or drag & drop</strong> your offer letter here<br>
+            PDF, PNG, JPG — max 5 MB
+          </div>
+          <input type="file" id="offer_file" name="offer_file"
+                 accept=".pdf,.png,.jpg,.jpeg"
+                 style="display:none" aria-label="Choose offer letter file">
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button type="submit" class="btn btn-primary">🔍 Submit for Verification</button>
+        <a href="/candidate/dashboard" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

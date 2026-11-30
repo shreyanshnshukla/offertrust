@@ -1,0 +1,96 @@
+{% extends "layout.html" %}
+{% block title %}Admin Dashboard — OfferTrust{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">🛡️ Admin Dashboard</h1>
+  <p class="page-subtitle">System overview and management</p>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue" aria-hidden="true">👥</div>
+    <div><div class="stat-value">{{ stats.total_users }}</div><div class="stat-label">Total Users</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green" aria-hidden="true">📄</div>
+    <div><div class="stat-value">{{ stats.total_offers }}</div><div class="stat-label">Total Offers</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon yellow" aria-hidden="true">⏳</div>
+    <div><div class="stat-value">{{ stats.pending_offers }}</div><div class="stat-label">Pending Verification</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple" aria-hidden="true">✅</div>
+    <div><div class="stat-value">{{ stats.verified_offers }}</div><div class="stat-label">Verified Offers</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon yellow" aria-hidden="true">🏢</div>
+    <div><div class="stat-value">{{ stats.pending_orgs }}</div><div class="stat-label">Orgs Pending</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red" aria-hidden="true">🚨</div>
+    <div><div class="stat-value">{{ stats.pending_reports }}</div><div class="stat-label">Open Reports</div></div>
+  </div>
+</div>
+
+<!-- Pending Organizations -->
+{% if pending_orgs %}
+<div class="card" style="margin-bottom:24px">
+  <div class="card-header">
+    <h2 class="card-title">🏢 Organizations Awaiting Verification</h2>
+  </div>
+  <div class="table-wrapper">
+    <table aria-label="Pending organizations">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Domain</th>
+          <th scope="col">Registered</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for org in pending_orgs %}
+        <tr>
+          <td>{{ org.name }}</td>
+          <td>{{ org.domain }}</td>
+          <td>{{ org.created_at[:10] }}</td>
+          <td>
+            <form method="post" action="/admin/orgs/{{ org.id }}/verify" style="display:inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-success btn-sm"
+                      onclick="return confirmAction('Verify this organization?')">✅ Verify</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Recent Audit Log -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">📋 Recent Activity</h2>
+    <a href="/admin/audit-log" class="btn btn-outline btn-sm">View All</a>
+  </div>
+  <div class="card-body">
+    {% if recent_actions %}
+      {% for entry in recent_actions %}
+      <div class="audit-entry">
+        <div>
+          <div class="audit-action">{{ entry.action }}</div>
+          <div class="audit-meta">By {{ entry.actor_email or 'System' }} &bull; {{ entry.created_at }}</div>
+          {% if entry.detail %}<div class="audit-meta">{{ entry.detail }}</div>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="empty-state">No activity yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

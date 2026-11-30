@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+{% block title %}Appeal — OfferTrust{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">⚖️ Appeal Blacklist Decision</h1>
+</div>
+
+{% if request.query_params.get('submitted') %}
+<div class="alert alert-success" role="alert" data-auto-dismiss>✅ Appeal submitted. Admin will review and respond.</div>
+{% endif %}
+
+{% if reports %}
+<div class="card" style="max-width:640px;margin-bottom:24px">
+  <div class="card-header"><h2 class="card-title">Submit New Appeal</h2></div>
+  <div class="card-body">
+    <form method="post" action="/appeal" aria-label="Appeal form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-group">
+        <label for="report_id">Report to Appeal <span class="required" aria-hidden="true">*</span></label>
+        <select id="report_id" name="report_id" required aria-required="true">
+          {% for r in reports %}
+          <option value="{{ r.id }}">Report #{{ r.id }} — {{ r.reason[:50] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="appeal_text">Appeal Statement <span class="required" aria-hidden="true">*</span></label>
+        <textarea id="appeal_text" name="appeal_text" rows="5" required placeholder="Explain why the decision should be reconsidered" aria-required="true"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">📤 Submit Appeal</button>
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">ℹ️ No resolved reports against your account found.</div>
+{% endif %}
+
+{% if appeals %}
+<div class="card">
+  <div class="card-header"><h2 class="card-title">Your Appeal History</h2></div>
+  <div class="card-body">
+    {% for a in appeals %}
+    <div class="audit-entry">
+      <div>
+        <div class="audit-action">Appeal #{{ a.id }} — 
+          <span class="badge badge-{% if a.status == 'pending' %}warning{% elif a.status == 'accepted' %}success{% else %}danger{% endif %}">{{ a.status|title }}</span>
+        </div>
+        <div class="audit-meta">{{ a.created_at[:10] }}</div>
+        <div style="font-size:0.9rem;margin-top:4px">{{ a.appeal_text }}</div>
+        {% if a.admin_response %}
+          <div style="font-size:0.9rem;color:var(--gray-600);margin-top:4px"><strong>Admin response:</strong> {{ a.admin_response }}</div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

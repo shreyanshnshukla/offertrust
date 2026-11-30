@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% block title %}Report Fraud — OfferTrust{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">🚨 Report Fraud</h1>
+  <p class="page-subtitle">Submit a fraud report for admin review</p>
+</div>
+
+{% if request.query_params.get('submitted') %}
+<div class="alert alert-success" role="alert" data-auto-dismiss>
+  ✅ Report submitted. Admin will investigate and respond.
+</div>
+{% endif %}
+
+<div class="card" style="max-width:600px">
+  <div class="card-body">
+    <form method="post" action="/report" aria-label="Fraud report form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label for="target_type">Report Type <span class="required" aria-hidden="true">*</span></label>
+        <select id="target_type" name="target_type" required aria-required="true">
+          <option value="">— Select —</option>
+          <option value="candidate">Candidate</option>
+          <option value="hr">HR User</option>
+          <option value="company">Company</option>
+          <option value="offer">Offer</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="target_id">Target ID <span class="required" aria-hidden="true">*</span></label>
+        <input type="number" id="target_id" name="target_id" required min="1" placeholder="Enter the user/offer ID" aria-required="true">
+        <p class="input-hint">The numeric ID of the user or offer you're reporting</p>
+      </div>
+
+      <div class="form-group">
+        <label for="reason">Reason <span class="required" aria-hidden="true">*</span></label>
+        <textarea id="reason" name="reason" rows="5" required placeholder="Describe the fraudulent activity in detail" aria-required="true"></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-danger">🚨 Submit Report</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

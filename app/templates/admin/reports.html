@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+{% block title %}Fraud Reports — OfferTrust Admin{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">🚨 Fraud Reports</h1>
+</div>
+
+{% if reports %}
+{% for report in reports %}
+<div class="card" style="margin-bottom:16px">
+  <div class="card-header">
+    <div>
+      <span class="badge badge-{% if report.status == 'pending' %}warning{% elif report.status == 'resolved' %}success{% else %}gray{% endif %}">
+        {{ report.status|title }}
+      </span>
+      <strong style="margin-left:8px">Report #{{ report.id }}</strong>
+      — {{ report.target_type|title }} ID {{ report.target_id }}
+    </div>
+    <div class="audit-meta">By {{ report.reporter_email }} &bull; {{ report.created_at[:10] }}</div>
+  </div>
+  <div class="card-body">
+    <p><strong>Reason:</strong> {{ report.reason }}</p>
+    {% if report.admin_reason %}
+      <p><strong>Admin Decision:</strong> {{ report.admin_decision }} — {{ report.admin_reason }}</p>
+    {% endif %}
+
+    {% if report.status == 'pending' %}
+    <form method="post" action="/admin/reports/{{ report.id }}/resolve" style="margin-top:16px"
+          aria-label="Resolve report {{ report.id }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-group">
+        <label for="reason_{{ report.id }}">Decision Reason <span class="required" aria-hidden="true">*</span></label>
+        <textarea id="reason_{{ report.id }}" name="reason" rows="3" required placeholder="Provide written reason for decision" aria-required="true"></textarea>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" name="blacklist" value="yes"> Blacklist target user
+        </label>
+      </div>
+      <div class="btn-group">
+        <button type="submit" name="action" value="resolve" class="btn btn-danger btn-sm">⚖️ Resolve</button>
+        <button type="submit" name="action" value="dismiss" class="btn btn-outline btn-sm">Dismiss</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="card card-body empty-state">
+  <div class="empty-icon" aria-hidden="true">🚨</div>
+  <p>No fraud reports submitted.</p>
+</div>
+{% endif %}
+{% endblock %}
