@@ -17,7 +17,15 @@ from typing import Optional
 from app.models.database import get_db
 from app.services.audit import log_action
 
-UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", "uploads_store"))
+def _get_default_upload_dir() -> Path:
+    env_dir = os.getenv("UPLOAD_DIR")
+    if env_dir:
+        return Path(env_dir)
+    if os.name != "nt" and os.path.exists("/tmp"):
+        return Path("/tmp/uploads")
+    return Path("uploads_store")
+
+UPLOAD_DIR = _get_default_upload_dir()
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg"}

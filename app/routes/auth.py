@@ -79,6 +79,7 @@ async def login_submit(
     new_session_id = create_session(user["id"])
     log_action("login_success", actor_id=user["id"], actor_email=email, ip_address=ip)
 
+    is_https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
     redirect_url = next if next.startswith("/") else "/dashboard"
     response = RedirectResponse(redirect_url, status_code=302)
     response.set_cookie(
@@ -86,7 +87,7 @@ async def login_submit(
         value=new_session_id,
         httponly=True,
         samesite="lax",
-        secure=False,  # Set True in production with HTTPS
+        secure=is_https,
         max_age=86400,
     )
     return response
@@ -153,6 +154,7 @@ async def register_submit(
     user_id = create_user(email=email, password=password, full_name=full_name, role="candidate", phone=phone)
     log_action("register", actor_id=user_id, actor_email=email)
 
+    is_https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
     new_session_id = create_session(user_id)
     response = RedirectResponse("/dashboard", status_code=302)
     response.set_cookie(
@@ -160,7 +162,7 @@ async def register_submit(
         value=new_session_id,
         httponly=True,
         samesite="lax",
-        secure=False,
+        secure=is_https,
         max_age=86400,
     )
     return response

@@ -11,12 +11,20 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-DB_PATH = os.getenv("DB_PATH", "offertrust.db")
+def _get_default_db_path() -> str:
+    """Return default DB path, using /tmp in Linux container/Cloud Run environments."""
+    env_path = os.getenv("DB_PATH")
+    if env_path:
+        return env_path
+    if os.name != "nt" and os.path.exists("/tmp"):
+        return "/tmp/offertrust.db"
+    return "offertrust.db"
 
 
 def get_db() -> sqlite3.Connection:
     """Return a SQLite connection with row_factory set."""
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    db_path = _get_default_db_path()
+    conn = sqlite3.connect(db_path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA foreign_keys=ON")

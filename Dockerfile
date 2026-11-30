@@ -19,7 +19,8 @@ RUN mkdir -p /data/uploads
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1
-ENV UPLOAD_DIR=/data/uploads
+ENV DB_PATH=/tmp/offertrust.db
+ENV UPLOAD_DIR=/tmp/uploads
 ENV PORT=8080
 
 # Expose port
